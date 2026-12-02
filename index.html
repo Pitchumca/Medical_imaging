@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Imaging: From Conventional to Quantum (Interactive Lab)</title>
+<style>
+:root{--bg:#06142b;--panel:#0d2244;--panel2:#11305c;--line:#1f4b85;--ink:#e6f0ff;--muted:#93acd1;--cy:#38bdf8;--yl:#facc15;--ok:#22c55e;--bad:#ef4444;--pu:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#0f2f63,#06142b 60%);color:var(--ink);font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;min-height:100vh}
+header{padding:16px 24px 8px;text-align:center}
+header h1{margin:0;font-size:28px;letter-spacing:.3px} header h1 span{color:var(--yl)}
+header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px}
+nav button{font:inherit;font-weight:700;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:9px 18px;cursor:pointer;transition:.2s}
+nav button:hover{background:var(--panel2)}
+nav button.on{background:linear-gradient(90deg,#2563eb,#0ea5e9);border-color:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,.45)}
+nav button.q.on{background:linear-gradient(90deg,#ca8a04,#facc15);color:#1a1300;border-color:#facc15;box-shadow:0 0 18px rgba(250,204,21,.45)}
+.wrap{max-width:1400px;margin:0 auto;padding:6px 18px 24px}
+.tab{display:none} .tab.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.grid{display:grid;gap:14px} .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:1.1fr 1fr 1fr} .g21{grid-template-columns:1.5fr 1fr} .g12{grid-template-columns:1fr 1.4fr}
+.card{background:rgba(13,34,68,.88);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--cy);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .tag{font-size:11px;color:var(--yl);border:1px solid #6b5a12;padding:2px 8px;border-radius:10px}
+.lead{background:linear-gradient(90deg,rgba(37,99,235,.25),rgba(14,165,233,.08));border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13.5px;line-height:1.5}
+.lead b{color:var(--yl)}
+canvas{display:block;width:100%;border-radius:10px;background:#000}
+.ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:12.5px;margin:8px 0}
+.ctrl input[type=range]{width:100%}
+.ctrl b{color:var(--yl);min-width:64px;text-align:right}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+button.b{font:inherit;font-size:12.5px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}
+button.b:hover{border-color:var(--cy)} button.b.on{background:#0369a1;border-color:var(--cy)}
+button.b.go{background:#16a34a;border-color:#22c55e} button.b.warn{background:#9a3412;border-color:#f97316}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.metrics div{background:var(--panel2);border-radius:10px;padding:8px;text-align:center}
+.metrics b{display:block;font-size:18px;color:var(--yl)} .metrics span{font-size:11px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+.note b{color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:11.5px;border:1px solid var(--line);border-radius:12px;padding:3px 9px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 8px;border-radius:8px;font-weight:700;font-size:12px}
+.pill.ok{background:#14532d;color:#86efac}.pill.bad{background:#7f1d1d;color:#fca5a5}.pill.wn{background:#713f12;color:#fde68a}
+.bars .row{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;font-size:12px;margin:4px 0}
+.bars .bar{height:12px;background:#0a1a33;border-radius:6px;overflow:hidden}
+.bars .bar div{height:100%;transition:width .3s}
+.result{margin-top:8px;padding:10px;border-radius:10px;font-weight:700;background:var(--panel2);text-align:center;font-size:14px}
+table.cmp{width:100%;border-collapse:separate;border-spacing:6px;font-size:13px}
+table.cmp th{padding:10px;border-radius:10px;font-size:15px}
+table.cmp td{background:var(--panel2);border-radius:10px;padding:9px;text-align:center;vertical-align:middle;transition:.2s}
+table.cmp td.rh{background:#0a1a33;text-align:left;font-weight:700;color:var(--cy)}
+table.cmp tr:hover td{outline:1px solid var(--cy)}
+.timeline{position:relative;height:150px;margin:10px 0}
+.tl-line{position:absolute;left:2%;right:2%;top:70px;height:4px;background:linear-gradient(90deg,#38bdf8,#a78bfa,#facc15,#22c55e);border-radius:2px}
+.ev{position:absolute;top:0;width:120px;margin-left:-60px;text-align:center;font-size:11.5px;opacity:0;transform:translateY(10px);transition:.5s}
+.ev.show{opacity:1;transform:none}
+.ev .y{font-weight:800;color:var(--yl);font-size:14px}
+.ev .dot{width:16px;height:16px;border-radius:50%;margin:6px auto;border:3px solid #fff}
+.ev .t{color:var(--muted);line-height:1.3}
+.ev.up .t{position:absolute;bottom:92px;width:120px}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.flow .st{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 16px;text-align:center;min-width:150px;opacity:.35;transition:.4s}
+.flow .st.lit{opacity:1;box-shadow:0 0 18px rgba(56,189,248,.4);border-color:var(--cy)}
+.flow .st div:first-child{font-size:26px} .flow .st b{display:block} .flow .st span{font-size:11.5px;color:var(--muted)}
+.flow .ar{font-size:24px;color:var(--yl)}
+.rv-wrap{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+.rv-stage{position:relative;background:#000;border-radius:10px;min-height:320px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:crosshair}
+.rv-img{max-width:100%;max-height:520px;display:block;transition:opacity .4s}
+.rv-lens{position:absolute;width:150px;height:150px;border-radius:50%;border:3px solid #38bdf8;box-shadow:0 0 18px rgba(56,189,248,.6);background-repeat:no-repeat;display:none;pointer-events:none;background-color:#000}
+.rv-load{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;color:#93acd1;font-size:13px;padding:20px;line-height:1.5;cursor:pointer;border:2px dashed #1f4b85;border-radius:10px;margin:10px}
+.rv-load b{color:#e6f0ff;font-size:15px}
+.rv-cap{min-height:44px;border:1px dashed var(--line);border-radius:8px;padding:8px;outline:none}
+.rv-cap:empty::before{content:attr(data-ph);color:#64748b}
+.rv-del{margin-left:6px}
+.rv-upbox{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:10px}
+.rv-up{display:inline-block;cursor:pointer}
+.rv-uphint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.rv-stage.drag{outline:3px dashed var(--yl);outline-offset:-6px}
+.rv-err{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fca5a5;padding:20px;line-height:1.6;font-size:13px}
+.rv-title{word-break:break-all;font-weight:800;font-size:16px;color:var(--yl);margin-bottom:6px}
+.rv-cap{font-size:13px;line-height:1.55;margin-bottom:8px}
+.rv-cred{font-size:11.5px;color:var(--muted);margin-top:8px} .rv-cred a{color:var(--cy)}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.gal figure{margin:0;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line);position:relative;min-height:190px}
+.gal img{width:100%;height:190px;object-fit:cover;display:block}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:22px 10px 8px;font-size:12.5px;font-weight:700}
+.gal figcaption span{display:block;color:var(--yl);font-size:11px}
+.gal figure.off img{visibility:hidden} .gal figure.off::before{content:"(loads when online)";position:absolute;top:80px;width:100%;text-align:center;color:#64748b;font-size:12px}
+@media(max-width:1000px){.rv-wrap{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,1fr)}}
+footer{text-align:center;color:var(--muted);font-size:11.5px;padding:8px 0 22px}
+@media(max-width:1000px){.g2,.g3,.g21,.g12{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Medical Imaging: From Conventional to <span>Quantum</span></h1>
+  <p>Interactive lab: X-ray physics · MRI spin resonance · quantum imaging · AI-assisted diagnosis</p>
+</header>
+<nav id="nav">
+  <button data-t="xray" class="on">🦴 X-Ray</button>
+  <button data-t="mri">🧠 MRI</button>
+  <button data-t="quantum" class="q">⚛️ Quantum Imaging</button>
+  <button data-t="ai">🤖 AI in Imaging</button>
+  <button data-t="evo">📈 Comparison &amp; Evolution</button>
+</nav>
+<div class="wrap">
+
+<!-- ================= X-RAY ================= -->
+<section class="tab on" id="t-xray">
+  <div class="lead"><b>Principle:</b> X-ray photons are absorbed differently by each tissue (Beer–Lambert law, I = I₀·e<sup>−μx</sup>). Bone (high μ) blocks more photons and looks white; air-filled lungs let most through and look dark. More photons (mAs) give less noise but <b>more ionising radiation</b>.</div>
+  <div class="grid g21">
+    <div class="card">
+      <h3>Photon beam → patient → detector <span class="tag">animated photons</span></h3>
+      <canvas id="xBeam" height="200"></canvas>
+      <div class="note">Purple dots are X-ray photons. Each one that stops inside the body was absorbed and adds to the patient's dose; photons that reach the detector form the image. The spine absorbs the most, the lungs the least.</div>
+      <div class="ctrl">
+        <span>Tube voltage (kVp)</span><input type="range" id="xKvp" min="50" max="130" value="70"><b id="xKvpV">70 kVp</b>
+        <span>Tube current × time (mAs)</span><input type="range" id="xMas" min="0" max="100" value="50"><b id="xMasV">2 mAs</b>
+      </div>
+      <div class="btns">
+        <button class="b go" id="xExpose">☢ Expose</button>
+        <button class="b" id="xFrac">Add rib fracture</button>
+        <button class="b" id="xNod">Add lung nodule</button>
+      </div>
+      <div class="metrics">
+        <div><b id="xDose">–</b><span>Effective dose (approx.)</span></div>
+        <div><b id="xSnr">–</b><span>Lung SNR</span></div>
+        <div><b id="xCon">–</b><span>Bone/soft contrast</span></div>
+        <div><b id="xPh">–</b><span>Photons/pixel (unattenuated)</span></div>
+      </div>
+      <div class="note"><b>Try:</b> (1) low mAs gives a grainy image; high mAs is clean but the dose rises. (2) Higher kVp lowers bone contrast but penetrates better. (3) Find the fracture or nodule at low and then high dose.</div>
+    </div>
+    <div class="card">
+      <h3>Chest radiograph (PA view)</h3>
+      <canvas id="xImg" width="320" height="400"></canvas>
+    </div>
+  </div>
+<div class="card" id="rvX" style="margin-top:14px"></div>
+</section>
+
+<!-- ================= MRI ================= -->
+<section class="tab" id="t-mri">
+  <div class="lead"><b>Principle:</b> hydrogen nuclei (protons) act like tiny magnets. In the main field B₀ they precess at the <b>Larmor frequency</b> (42.58 MHz per tesla). A radio-frequency pulse tips them over; as they relax back, with time constants T1 (recovery) and T2 (decay), they emit radio signals. <b>Different tissues relax at different rates</b>, which creates soft-tissue contrast with no ionising radiation.</div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Proton spin: precession &amp; relaxation <span class="tag" id="mLarmor">63.9 MHz</span></h3>
+      <canvas id="mSpin" height="300"></canvas>
+      <div class="btns">
+        <button class="b go" id="m90">RF pulse 90°</button><button class="b" id="m180">RF pulse 180°</button><button class="b" id="mRes">Reset to equilibrium</button>
+      </div>
+      <div class="btns" id="mTis"></div>
+      <div class="ctrl"><span>Field strength B₀</span><input type="range" id="mB0" min="0.5" max="7" step="0.5" value="1.5"><b id="mB0V">1.5 T</b></div>
+      <canvas id="mSig" height="140"></canvas>
+      <div class="note"><span style="color:#38bdf8">■ Mz (longitudinal, T1 recovery)</span> · <span style="color:#f472b6">■ |Mxy| (transverse, T2 decay)</span> · <span style="color:#facc15">■ received signal (free induction decay, FID)</span>. Time shown in milliseconds of tissue time; the precession is slowed down so you can see it.</div>
+    </div>
+    <div class="card">
+      <h3>Brain MRI: change the contrast <span class="tag">S = PD·(1−e<sup>−TR/T1</sup>)·e<sup>−TE/T2</sup></span></h3>
+      <canvas id="mImg" width="380" height="380" style="max-width:420px;margin:0 auto"></canvas>
+      <div class="btns" style="justify-content:center">
+        <button class="b on" data-w="t1">T1-weighted</button><button class="b" data-w="t2">T2-weighted</button><button class="b" data-w="pd">PD-weighted</button>
+        <button class="b warn" id="mLes">Show lesion (oedema)</button>
+      </div>
+      <div class="ctrl">
+        <span>TR, repetition time</span><input type="range" id="mTR" min="100" max="6000" step="50" value="500"><b id="mTRV">500 ms</b>
+        <span>TE, echo time</span><input type="range" id="mTE" min="5" max="200" step="1" value="15"><b id="mTEV">15 ms</b>
+      </div>
+      <div class="bars" id="mBars"></div>
+      <div class="note"><b>Observe:</b> on T1-weighted images fat and white matter are bright and CSF is dark. On T2-weighted images CSF and the lesion (oedema) turn bright, which is why T2/FLAIR is used to find pathology.</div>
+    </div>
+  </div>
+<div class="card" id="rvM" style="margin-top:14px"></div>
+</section>
+
+<!-- ================= QUANTUM ================= -->
+<section class="tab" id="t-quantum">
+  <div class="lead"><b>Principle:</b> quantum imaging uses quantum properties of light, such as <b>entangled photon pairs</b> and photon-number correlations, to form images with less light, lower noise or "impossible" geometries. This matters for <b>light-sensitive living cells</b>, low-dose imaging and early cell- or molecular-level changes. <i>Status: emerging, mainly in research labs.</i></div>
+  <div class="grid g21">
+    <div class="card">
+      <h3>A. Quantum ghost imaging with entangled photons <span class="tag">correlation imaging</span></h3>
+      <canvas id="qSetup" height="270"></canvas>
+      <div class="btns">
+        <button class="b go" id="qRun">▶ Start photon pairs</button><button class="b" id="qClr">Clear image</button>
+        <span style="flex:1"></span>
+        <button class="b on" data-o="cell">🦠 Cell</button><button class="b" data-o="vessel">🩸 Vessels</button><button class="b" data-o="text">🔤 "QI"</button>
+      </div>
+      <div class="ctrl">
+        <span>Pair rate</span><input type="range" id="qRate" min="100" max="6000" step="100" value="1500"><b id="qRateV">1500/frame</b>
+        <span>Stray light (accidentals)</span><input type="range" id="qBg" min="0" max="40" value="5"><b id="qBgV">5%</b>
+      </div>
+      <div class="note"><b>The surprise:</b> the photon that touches the sample goes into a <b>single-pixel "bucket" detector</b> with no spatial information. Its entangled twin <b>never touches the sample</b>, yet the camera builds the image by counting only <b>coincidences</b>. One application: the sample can be lit at a gentle or infrared wavelength while the camera works at a different one (imaging with undetected photons).</div>
+    </div>
+    <div class="card">
+      <h3>Image building from coincidences</h3>
+      <canvas id="qImg" width="288" height="288" style="max-width:300px;margin:0 auto"></canvas>
+      <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
+        <div><b id="qPairs">0</b><span>Pairs emitted</span></div>
+        <div><b id="qCoin">0</b><span>Coincidences</span></div>
+        <div><b id="qFid">0%</b><span>Image fidelity</span></div>
+      </div>
+      <div style="text-align:center;margin-top:8px"><label style="font-size:12px"><input type="checkbox" id="qShowObj"> show hidden object</label></div>
+      <canvas id="qObj" width="96" height="96" style="width:96px;margin:6px auto;display:none;image-rendering:pixelated"></canvas>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>B. Sub-shot-noise imaging: the same image quality with fewer photons <span class="tag">quantum noise reduction</span></h3>
+    <div class="grid g3">
+      <div>
+        <div class="ctrl">
+          <span>Photons per pixel (light dose)</span><input type="range" id="sN" min="25" max="100" value="80"><b id="sNV">–</b>
+          <span>Quantum correlation η</span><input type="range" id="sEta" min="0" max="95" value="70"><b id="sEtaV">0.70</b>
+        </div>
+        <div class="metrics" style="grid-template-columns:1fr 1fr">
+          <div><b id="sSnrC">–</b><span>SNR, classical</span></div>
+          <div><b id="sSnrQ">–</b><span>SNR, quantum</span></div>
+          <div><b id="sDoseC">–</b><span>Photons for SNR 5 (classical)</span></div>
+          <div><b id="sDoseQ">–</b><span>Photons for SNR 5 (quantum)</span></div>
+        </div>
+        <div class="note">The sample is a nearly transparent cell (6% absorption contrast). Classical light is limited by <b>shot noise</b> (σ = √N). Correlated photon pairs let the detector subtract part of that noise, so σ = √(N(1−η)). The light dose falls by a factor of <b id="sRed">3.3×</b> for the same quality, which is vital for photosensitive tissue.</div>
+      </div>
+      <div><div style="text-align:center;font-weight:700;margin-bottom:4px">Classical light (shot-noise limited)</div><canvas id="sC" width="256" height="256"></canvas></div>
+      <div><div style="text-align:center;font-weight:700;margin-bottom:4px;color:var(--yl)">Quantum-correlated light</div><canvas id="sQ" width="256" height="256"></canvas></div>
+    </div>
+    <div class="chips">
+      <span class="chip">⚛️ Other quantum technologies in medical imaging:</span>
+      <span class="chip">OPM-MEG: wearable quantum magnetometers for brain imaging</span>
+      <span class="chip">Hyperpolarised MRI: quantum spin states boost signal &gt;10,000×</span>
+      <span class="chip">NV-diamond quantum sensors: nanoscale magnetic imaging</span>
+      <span class="chip">Quantum dots: bright, stable fluorescent labels</span>
+    </div>
+  </div>
+<div class="card" id="rvQ" style="margin-top:14px"></div>
+</section>
+
+<!-- ================= AI ================= -->
+<section class="tab" id="t-ai">
+  <div class="lead"><b>Principle:</b> AI is <b>not</b> a physical imaging method. It analyses images, flags suspicious regions, prioritises urgent cases and can clean up low-dose scans. It supports the radiologist; it does not replace them. This demo runs a real blob-detection algorithm on simulated chest X-rays and draws a Grad-CAM-style heat map.</div>
+  <div class="grid g12">
+    <div class="card">
+      <h3>AI workflow</h3>
+      <div class="btns">
+        <button class="b go" id="aNew">🩻 New patient case</button>
+        <button class="b on" id="aRun">🤖 Run AI analysis</button>
+        <button class="b" id="aTruth">👁 Reveal ground truth</button>
+      </div>
+      <div class="ctrl">
+        <span>Decision threshold</span><input type="range" id="aThr" min="5" max="95" value="50"><b id="aThrV">0.50</b>
+        <span>Image dose</span><input type="range" id="aDose" min="150" max="2000" step="50" value="600"><b id="aDoseV">600</b>
+      </div>
+      <div class="btns"><button class="b" id="aDen">✨ AI denoise (low-dose image)</button><button class="b" id="aHeat">Toggle heat map</button><button class="b" id="aBatch">⚡ Screen 50 cases</button></div>
+      <div class="result" id="aRes">Click “New patient case”, then “Run AI analysis”.</div>
+      <div class="bars" style="margin-top:10px">
+        <div class="row"><span>Nodule probability</span><div class="bar"><div id="aProb" style="width:0%;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444)"></div></div><b id="aProbV">–</b></div>
+      </div>
+      <div class="metrics">
+        <div><b id="aTP">0</b><span>True positive</span></div><div><b id="aFP">0</b><span>False positive</span></div>
+        <div><b id="aTN">0</b><span>True negative</span></div><div><b id="aFN">0</b><span>False negative</span></div>
+      </div>
+      <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
+        <div><b id="aSens">–</b><span>Sensitivity</span></div><div><b id="aSpec">–</b><span>Specificity</span></div><div><b id="aAcc">–</b><span>Accuracy</span></div>
+      </div>
+      <div class="note"><b>Teaching points:</b> lowering the threshold catches more nodules (higher sensitivity) but adds false alarms. Lower doses add noise and cause more false alarms; denoising makes low-dose images easier for the radiologist to read. <i>Simplified detector (Hessian blob filter) standing in for a trained CNN; real systems learn from tens of thousands of labelled scans and need clinical validation.</i></div>
+    </div>
+    <div class="card">
+      <h3>Chest X-ray + AI attention map <span class="tag" id="aCase">Case –</span></h3>
+      <canvas id="aImg" width="384" height="480" style="max-width:440px;margin:0 auto"></canvas>
+    </div>
+  </div>
+<div class="card" id="rvA" style="margin-top:14px"></div>
+</section>
+
+<!-- ================= EVOLUTION ================= -->
+<section class="tab" id="t-evo">
+  <div class="card">
+    <h3>The evolution of medical imaging <button class="b go" id="eAnim">▶ Animate timeline</button></h3>
+    <div class="timeline" id="tl"><div class="tl-line"></div></div>
+    <div class="flow" id="flow">
+      <div class="st"><div>🦴</div><b>X-Ray</b><span>Structure</span></div><div class="ar">❯</div>
+      <div class="st"><div>🧠</div><b>MRI</b><span>Detailed tissues</span></div><div class="ar">❯</div>
+      <div class="st"><div>⚛️</div><b>Quantum Imaging</b><span>Earlier &amp; deeper detection</span></div><div class="ar">＋</div>
+      <div class="st"><div>🤖</div><b>AI</b><span>Smarter analysis</span></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Side-by-side comparison <span class="tag">click a column heading to open its demo</span></h3>
+    <table class="cmp">
+      <tr><th></th><th style="background:#1e3a8a;cursor:pointer" data-go="xray">🦴 X-Ray</th><th style="background:#4c1d95;cursor:pointer" data-go="mri">🧠 MRI</th><th style="background:#854d0e;cursor:pointer" data-go="quantum">⚛️ Quantum Imaging</th><th style="background:#115e59;cursor:pointer" data-go="ai">🤖 AI in Imaging</th></tr>
+      <tr><td class="rh">What it is</td><td>Widely used structural imaging</td><td>Detailed tissue imaging</td><td>Next-generation, ultra-sensitive imaging at the quantum level</td><td>Computer intelligence that analyses and improves images</td></tr>
+      <tr><td class="rh">Underlying principle</td><td>X-ray photons (high-energy light)</td><td>Nuclear spin resonance (a quantum phenomenon)</td><td>Quantum properties of light (entanglement, ultra-sensitive detection)</td><td>Machine learning on imaging data (not a physical imaging method)</td></tr>
+      <tr><td class="rh">What it shows best</td><td>Bones, fractures, chest (lungs, heart size)</td><td>Soft tissues: brain, muscles, organs, joints</td><td>Very small or early changes at cell and molecular level, with higher contrast</td><td>Clearer images and faster, more accurate detection (tumours, lesions)</td></tr>
+      <tr><td class="rh">Radiation</td><td><span class="pill bad">Yes</span> ionising</td><td><span class="pill ok">No</span> magnetic field + radio waves</td><td><span class="pill ok">Low / none</span> depends on technique</td><td><span class="pill ok">No</span> software-based</td></tr>
+      <tr><td class="rh">Current status</td><td><span class="pill ok">Routine</span> widely available</td><td><span class="pill ok">Routine</span> advanced clinical use</td><td><span class="pill wn">Emerging</span> research and early clinical</td><td><span class="pill ok">In clinical use</span> supports diagnosis</td></tr>
+      <tr><td class="rh">Demo in this lab</td><td>Beer–Lambert attenuation, dose versus noise</td><td>Precession, T1/T2 relaxation, image weighting</td><td>Ghost imaging, sub-shot-noise imaging</td><td>Nodule detection, heat map, ROC trade-off</td></tr>
+    </table>
+  </div>
+<div class="card" id="rvE" style="margin-top:14px"></div>
+</section>
+<footer>Educational simulation: the simulated images are synthetic phantoms with approximate values. Images you upload stay in your browser and are never sent anywhere. Not for clinical use.</footer>
+</div>
+<script>
+const rnd=Math.random;
+function randn(){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function poisson(l){if(l<=0)return 0;if(l<30){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=rnd();}while(p>L);return k-1;}return Math.max(0,Math.round(l+Math.sqrt(l)*randn()));}
+function gblur(src,w,h,s){const r=Math.ceil(3*s),k=[];let sum=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/(2*s*s));k.push(v);sum+=v;}for(let i=0;i<k.length;i++)k[i]/=sum;
+ const tmp=new Float32Array(w*h),out=new Float32Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0;for(let i=-r;i<=r;i++){const xx=x+i<0?0:x+i>=w?w-1:x+i;a+=src[y*w+xx]*k[i+r];}tmp[y*w+x]=a;}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0;for(let i=-r;i<=r;i++){const yy=y+i<0?0:y+i>=h?h-1:y+i;a+=tmp[yy*w+x]*k[i+r];}out[y*w+x]=a;}
+ return out;}
+function chestPhantom(W,H,o={}){
+ const soft=new Float32Array(W*H),bone=new Float32Array(W*H),lung=new Uint8Array(W*H);const cx=W/2;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;const dx=(x-cx)/(0.47*W),dy=(y-H*0.62)/(0.66*H);
+  if(dx*dx+dy*dy<1)soft[i]=20*Math.sqrt(Math.max(0,1-dx*dx));
+  for(const s of[-1,1]){const lx=(x-(cx+s*0.2*W))/(0.15*W),ly=(y-H*0.47)/(0.31*H);const r2=lx*lx+ly*ly;if(r2<1){soft[i]-=12*Math.sqrt(1-r2);if(r2<0.75)lung[i]=1;}}
+  const hx=(x-(cx+0.07*W))/(0.15*W),hy=(y-H*0.64)/(0.13*H);const hr=hx*hx+hy*hy;if(hr<1){soft[i]+=8*Math.sqrt(1-hr);if(hr<1.2)lung[i]=0;}
+  if(hr<1.4)lung[i]=0;
+  if(soft[i]<0)soft[i]=0;
+  if(Math.abs(x-cx)<0.035*W&&y>H*0.04)bone[i]+=2.2+0.6*Math.max(0,Math.sin(y*0.55));
+  const u=(x-cx)/(0.42*W),au=Math.abs(u);
+  if(au>0.05&&au<0.85){const yc=H*0.13+0.04*H*au;const d=Math.abs(y-yc);if(d<2.2)bone[i]+=1.2*(1-(d/2.2)**2);}
+  if(au>0.07&&au<1.0){for(let k=0;k<9;k++){const yr=H*0.18+k*H*0.068+0.10*H*Math.pow(au,1.6)-0.05*H*au;const d=Math.abs(y-yr);if(d<1.8){if(o.fracture&&u>0&&k===4&&au>0.55&&au<0.6)continue;bone[i]+=0.9*(1-(d/1.8)**2);}}}
+ }
+ if(o.nodule){const{x:nx,y:ny,r,k}=o.nodule;for(let y=Math.floor(ny-r);y<=ny+r;y++)for(let x=Math.floor(nx-r);x<=nx+r;x++){if(x<0||y<0||x>=W||y>=H)continue;const d2=((x-nx)**2+(y-ny)**2)/(r*r);if(d2<1)soft[y*W+x]+=k*Math.sqrt(1-d2);}}
+ return{soft,bone,lung,W,H};}
+const muSoft=kVp=>0.2*Math.pow(70/kVp,0.4), muBone=kVp=>0.55*Math.pow(70/kVp,1.2);
+function attMap(ph,kVp){const ms=muSoft(kVp),mb=muBone(kVp),A=new Float32Array(ph.W*ph.H);for(let i=0;i<A.length;i++)A[i]=ph.soft[i]*ms+ph.bone[i]*mb;return A;}
+function expose(A,N0){const c=new Float32Array(A.length);for(let i=0;i<A.length;i++)c[i]=poisson(N0*Math.exp(-A[i]));return c;}
+function toAtt(c,N0){const v=new Float32Array(c.length);for(let i=0;i<c.length;i++)v[i]=-Math.log((c[i]+0.5)/(N0+0.5));return v;}
+function randomNodule(W,H,lung,kRange=[1.0,1.8]){const ph=chestPhantom(W,H);for(let t=0;t<1000;t++){const x=Math.floor(rnd()*W),y=Math.floor(rnd()*H);
+  let ok=true;for(const[dx,dy]of[[0,0],[6,0],[-6,0],[0,6],[0,-6]]){if(!ph.lung[(y+dy)*W+x+dx]){ok=false;break;}}
+  if(ok)return{x,y,r:3+rnd()*3,k:kRange[0]+rnd()*(kRange[1]-kRange[0])};}return{x:W*0.3,y:H*0.4,r:4,k:1.4};}
+function detect(v,lung,W,H,s=2.5){const L=gblur(v,W,H,s),resp=new Float32Array(W*H);let mx=0,mi=-1;const s4=s**4;
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!lung[i])continue;const Lxx=L[i-1]-2*L[i]+L[i+1],Lyy=L[i-W]-2*L[i]+L[i+W],Lxy=(L[i+W+1]-L[i+W-1]-L[i-W+1]+L[i-W-1])/4;
+  if(Lxx<0&&Lyy<0){const r=(Lxx*Lyy-Lxy*Lxy)*s4;if(r>0){resp[i]=r;if(r>mx){mx=r;mi=i;}}}}
+ return{resp,max:mx,x:mi%W,y:Math.floor(mi/W)};}
+
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a?a:v>b?b:v;
+const DPR = () => window.devicePixelRatio || 1;
+function fit(c){ if(!c.dataset.h) c.dataset.h = c.getAttribute('height'); c.style.height = c.dataset.h+'px';
+  const d=DPR(); c.width = Math.max(10,c.clientWidth*d); c.height = c.dataset.h*d; const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); return x; }
+function blit(canvas,w,h,fill,clear=true){ const off=document.createElement('canvas'); off.width=w; off.height=h; const o=off.getContext('2d'); const id=o.createImageData(w,h);
+  fill(id.data); o.putImageData(id,0,0); const ctx=canvas.getContext('2d'); ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=true; if(clear) ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(off,0,0,canvas.width,canvas.height); return ctx; }
+function gray(canvas,w,h,f){ return blit(canvas,w,h,d=>{ for(let i=0;i<w*h;i++){ const g=clamp(f(i),0,1)*255; d[4*i]=d[4*i+1]=d[4*i+2]=g; d[4*i+3]=255; } }); }
+function jet(v){ const r=clamp(1.5-Math.abs(4*v-3),0,1),g=clamp(1.5-Math.abs(4*v-2),0,1),b=clamp(1.5-Math.abs(4*v-1),0,1); return [r*255,g*255,b*255]; }
+
+/* ---------------- Tabs ---------------- */
+let active='xray';
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.t));
+function go(t){ active=t; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t)); onShow[t](); window.scrollTo({top:0,behavior:'smooth'}); }
+const onShow = { xray:()=>{xBeamCtx=fit($('xBeam'));}, mri:()=>{mSpinCtx=fit($('mSpin')); mSigCtx=fit($('mSig')); renderBrain();}, quantum:()=>{qCtx=fit($('qSetup')); renderGhost(); renderSSN();}, ai:()=>{ if(!AI.case) aiNew(); }, evo:()=>{} };
+
+/* =============== X-RAY =============== */
+const XW=160, XH=200; let xBeamCtx; const X={fr:false,nod:false,expF:0,F:36,counts:null,A:null,N0:0,photons:[],hist:new Float32Array(60)};
+const xNodule={x:XW*0.29,y:XH*0.40,r:5,k:1.5};
+const xMas = () => 0.2*Math.pow(10, +$('xMas').value/50), xKvp = () => +$('xKvp').value;
+function xUpdateLabels(){ const m=xMas(),k=xKvp(); $('xMasV').textContent=m.toFixed(m<1?2:1)+' mAs'; $('xKvpV').textContent=k+' kVp';
+  X.N0 = m*250*(k/70)**2; const dose=0.02*(m/2.5)*(k/70)**2;
+  $('xDose').textContent = dose.toFixed(3)+' mSv'; $('xDose').title = '≈ '+(dose/0.0082).toFixed(1)+' days of natural background radiation';
+  $('xPh').textContent = Math.round(X.N0); const lungA = 8*muSoft(k);
+  $('xSnr').textContent = Math.sqrt(X.N0*Math.exp(-lungA)).toFixed(1); $('xCon').textContent = ((1-Math.exp(-0.9*muBone(k)))*100).toFixed(0)+'%'; }
+function xExpose(){ xUpdateLabels(); const ph=chestPhantom(XW,XH,{fracture:X.fr,nodule:X.nod?xNodule:null}); X.A=attMap(ph,xKvp()); X.counts=new Float32Array(XW*XH); X.expF=1; X.hist.fill(0); }
+function xStep(){ if(X.expF<=0||X.expF>X.F) return; const lam=X.N0/X.F; for(let i=0;i<X.counts.length;i++) X.counts[i]+=poisson(lam*Math.exp(-X.A[i]));
+  const n0=lam*X.expF; gray($('xImg'),XW,XH,i=>Math.pow(-Math.log((X.counts[i]+0.5)/(n0+0.5))/5,0.85)); X.expF++; if(X.expF>X.F) X.expF=-1; }
+function xBeam(){ const c=$('xBeam'),ctx=xBeamCtx; if(!ctx) return; const w=c.clientWidth,h=200,cx=w*0.5,cy=100,rx=Math.min(w*0.17,110),ry=78;
+  ctx.clearRect(0,0,w,h); ctx.fillStyle='#020817'; ctx.fillRect(0,0,w,h);
+  // tube
+  const on = X.expF>0; ctx.fillStyle='#334155'; ctx.fillRect(14,cy-30,40,60); ctx.fillStyle=on?'#c084fc':'#475569'; ctx.beginPath(); ctx.arc(54,cy,8,0,7); ctx.fill();
+  if(on){ ctx.shadowColor='#c084fc'; ctx.shadowBlur=25; ctx.fill(); ctx.shadowBlur=0; }
+  ctx.fillStyle='#94a3b8'; ctx.font='11px Segoe UI'; ctx.fillText('X-ray tube',10,cy+46);
+  // body cross-section
+  ctx.fillStyle='rgba(251,191,146,.25)'; ctx.strokeStyle='#fdba74'; ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='rgba(15,23,42,.85)'; [[-1],[1]].forEach(([s])=>{ ctx.beginPath(); ctx.ellipse(cx,cy+s*36,rx*0.6,26,0,0,7); ctx.fill(); });
+  ctx.fillStyle='rgba(248,113,113,.45)'; ctx.beginPath(); ctx.ellipse(cx-rx*0.15,cy+6,rx*0.28,16,0,0,7); ctx.fill();
+  ctx.fillStyle='#f1f5f9'; ctx.beginPath(); ctx.arc(cx+rx*0.78,cy,11,0,7); ctx.fill();
+  ctx.fillStyle='#94a3b8'; ctx.fillText('Patient (axial slice): lungs · heart · spine',cx-rx,cy+ry+16);
+  // detector
+  const dx=w-40; ctx.fillStyle='#1e293b'; ctx.fillRect(dx,cy-90,14,180); ctx.fillStyle='#94a3b8'; ctx.fillText('Detector',dx-30,cy+104);
+  const mx=Math.max(1,...X.hist); for(let i=0;i<60;i++){ const v=X.hist[i]/mx; ctx.fillStyle=`rgba(226,232,240,${v})`; ctx.fillRect(dx+1,cy-90+i*3,12,3); }
+  // photons
+  const kv=xKvp(), sScale=muSoft(kv)/0.2, bScale=muBone(kv)/0.55;
+  if(on){ const n=Math.min(10,1+Math.round(xMas()*1.2)); for(let i=0;i<n;i++) X.photons.push({x:58,y:cy+(Math.random()-0.5)*176,alive:true,flash:0}); }
+  X.photons.forEach(p=>{ if(!p.alive){ p.flash++; return; } p.x+=7;
+    const ex=(p.x-cx)/rx, ey=(p.y-cy)/ry; if(ex*ex+ey*ey<1){ let pr=0.012*sScale;
+      const lu=((p.x-cx)/(rx*0.6))**2+((Math.abs(p.y-cy)-36)/26)**2; if(lu<1) pr=0.003*sScale;
+      if(Math.hypot(p.x-(cx+rx*0.78),p.y-cy)<11) pr=0.09*bScale; if(Math.random()<pr){ p.alive=false; } }
+    if(p.x>=dx){ p.alive=false; p.flash=99; const bi=Math.floor((p.y-(cy-90))/3); if(bi>=0&&bi<60) X.hist[bi]++; } });
+  X.photons = X.photons.filter(p=>p.alive||p.flash<10);
+  X.photons.forEach(p=>{ if(p.alive){ ctx.fillStyle='#e9d5ff'; ctx.shadowColor='#a855f7'; ctx.shadowBlur=8; ctx.beginPath(); ctx.arc(p.x,p.y,2.4,0,7); ctx.fill(); ctx.shadowBlur=0; }
+    else if(p.flash<10){ ctx.strokeStyle=`rgba(248,113,113,${1-p.flash/10})`; ctx.beginPath(); ctx.arc(p.x,p.y,2+p.flash,0,7); ctx.stroke(); } });
+}
+$('xExpose').onclick = xExpose;
+$('xMas').oninput = $('xKvp').oninput = xUpdateLabels; $('xMas').onchange = $('xKvp').onchange = xExpose;
+$('xFrac').onclick = e => { X.fr=!X.fr; e.target.classList.toggle('on',X.fr); e.target.textContent = X.fr?'✓ Rib fracture added':'Add rib fracture'; xExpose(); };
+$('xNod').onclick = e => { X.nod=!X.nod; e.target.classList.toggle('on',X.nod); e.target.textContent = X.nod?'✓ Lung nodule added':'Add lung nodule'; xExpose(); };
+
+/* =============== MRI =============== */
+const TIS = { 'Fat':{pd:0.9,t1:260,t2:80,c:'#fde047'}, 'White matter':{pd:0.7,t1:780,t2:90,c:'#e2e8f0'}, 'Grey matter':{pd:0.8,t1:1300,t2:100,c:'#94a3b8'},
+  'CSF':{pd:1.0,t1:4000,t2:2000,c:'#38bdf8'}, 'Lesion (oedema)':{pd:0.85,t1:1100,t2:180,c:'#f87171'} };
+let mSpinCtx, mSigCtx; const M={x:0,y:0,z:1,t:0,tis:'White matter',rf:0,trail:[],hist:[]};
+$('mTis').innerHTML = Object.keys(TIS).map(k=>`<button class="b ${k===M.tis?'on':''}" data-tis="${k}">${k}</button>`).join('');
+$('mTis').onclick = e => { const b=e.target.closest('[data-tis]'); if(!b) return; M.tis=b.dataset.tis; document.querySelectorAll('[data-tis]').forEach(x=>x.classList.toggle('on',x===b)); mReset(); };
+function mReset(){ M.x=0;M.y=0;M.z=1;M.t=0;M.trail=[];M.hist=[]; }
+function pulse(a){ a*=Math.PI/180; const y=M.y*Math.cos(a)-M.z*Math.sin(a), z=M.y*Math.sin(a)+M.z*Math.cos(a); M.y=y; M.z=z; M.rf=24; }
+$('m90').onclick=()=>pulse(90); $('m180').onclick=()=>pulse(180); $('mRes').onclick=mReset;
+$('mB0').oninput = e => { const b=+e.target.value; $('mB0V').textContent=b+' T'; $('mLarmor').textContent='Larmor '+(42.58*b).toFixed(1)+' MHz'; };
+$('mB0').oninput({target:$('mB0')});
+function mStep(dtReal){ const T=TIS[M.tis], speed=T.t1/5000, dt=dtReal*speed; M.t+=dt;
+  const w=2*Math.PI*1.1*dtReal/1000, c=Math.cos(w), s=Math.sin(w); const x=M.x*c-M.y*s, y=M.x*s+M.y*c; const e2=Math.exp(-dt/T.t2);
+  M.x=x*e2; M.y=y*e2; M.z=1-(1-M.z)*Math.exp(-dt/T.t1);
+  M.trail.push([M.x,M.y,M.z]); if(M.trail.length>140) M.trail.shift();
+  M.hist.push([M.z,Math.hypot(M.x,M.y),M.x]); if(M.hist.length>420) M.hist.shift(); M.speed=speed; }
+function mDraw(){ const c=$('mSpin'),ctx=mSpinCtx; if(!ctx) return; const w=c.clientWidth,h=300,cx=w/2,cy=190,L=Math.min(115,w*0.25);
+  const P=(x,y,z)=>[cx+L*(x*0.95-y*0.55), cy-L*z*0.95+L*(x*0.22+y*0.3)];
+  ctx.fillStyle='#020817'; ctx.fillRect(0,0,w,h);
+  // B0
+  ctx.strokeStyle='#38bdf8'; ctx.fillStyle='#38bdf8'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(30,h-20); ctx.lineTo(30,30); ctx.stroke(); ctx.beginPath(); ctx.moveTo(22,40); ctx.lineTo(30,24); ctx.lineTo(38,40); ctx.fill();
+  ctx.font='bold 13px Segoe UI'; ctx.fillText('B₀',40,40); ctx.font='11px Segoe UI'; ctx.fillStyle='#93acd1'; ctx.fillText($('mB0').value+' T',40,56);
+  // transverse plane
+  ctx.lineWidth=1; ctx.strokeStyle='rgba(148,163,184,.35)'; ctx.beginPath(); for(let a=0;a<=64;a++){ const t=a/64*2*Math.PI, p=P(Math.cos(t),Math.sin(t),0); a?ctx.lineTo(...p):ctx.moveTo(...p);} ctx.stroke();
+  ctx.fillStyle='rgba(56,189,248,.05)'; ctx.fill();
+  [[1.2,0,0,'x'],[0,1.2,0,'y'],[0,0,1.25,'z (B₀)']].forEach(([x,y,z,l])=>{ ctx.strokeStyle='#475569'; ctx.beginPath(); ctx.moveTo(...P(0,0,0)); ctx.lineTo(...P(x,y,z)); ctx.stroke(); ctx.fillStyle='#64748b'; ctx.fillText(l,...P(x*1.05,y*1.05,z*1.05)); });
+  // trail
+  M.trail.forEach((p,i)=>{ const q=P(...p); ctx.fillStyle=`rgba(250,204,21,${i/M.trail.length*0.7})`; ctx.fillRect(q[0]-1,q[1]-1,2.5,2.5); });
+  // RF
+  if(M.rf>0){ ctx.strokeStyle=`rgba(244,114,182,${M.rf/24})`; ctx.lineWidth=2; for(let k=0;k<3;k++){ ctx.beginPath(); for(let x=0;x<w;x+=4){ const y=60+k*14+Math.sin(x/10+M.rf)*6; x?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke(); }
+    ctx.fillStyle='#f472b6'; ctx.font='bold 13px Segoe UI'; ctx.fillText('RF pulse',w-90,50); M.rf--; }
+  // vector
+  const o=P(0,0,0), tip=P(M.x,M.y,M.z); ctx.strokeStyle='#facc15'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(...o); ctx.lineTo(...tip); ctx.stroke();
+  ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(...tip,6,0,7); ctx.fill();
+  const g=ctx.createRadialGradient(o[0]-3,o[1]-3,1,o[0],o[1],12); g.addColorStop(0,'#fff'); g.addColorStop(1,'#ef4444'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(...o,11,0,7); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='bold 10px Segoe UI'; ctx.fillText('H⁺',o[0]-7,o[1]+4);
+  ctx.fillStyle='#e6f0ff'; ctx.font='12px Segoe UI'; const T=TIS[M.tis];
+  ctx.fillText(`${M.tis}: T1 = ${T.t1} ms · T2 = ${T.t2} ms`, w-260, h-30); ctx.fillText(`t = ${M.t.toFixed(0)} ms   Mz = ${M.z.toFixed(2)}   |Mxy| = ${Math.hypot(M.x,M.y).toFixed(2)}`, w-260, h-12);
+  // signal plot
+  const s=$('mSig'), sx=mSigCtx, sw=s.clientWidth, sh=140; sx.fillStyle='#020817'; sx.fillRect(0,0,sw,sh);
+  sx.strokeStyle='#1e293b'; sx.beginPath(); sx.moveTo(30,sh/2); sx.lineTo(sw,sh/2); sx.stroke(); sx.fillStyle='#64748b'; sx.font='10px Segoe UI'; sx.fillText('+1',4,14); sx.fillText('0',10,sh/2+3); sx.fillText('−1',4,sh-6);
+  const n=M.hist.length, X=i=>30+(i/420)*(sw-34), Y=v=>sh/2-v*(sh/2-8);
+  [[0,'#38bdf8'],[1,'#f472b6'],[2,'#facc15']].forEach(([k,col])=>{ sx.strokeStyle=col; sx.lineWidth=k===2?1.2:2; sx.beginPath(); M.hist.forEach((p,i)=>{ i?sx.lineTo(X(i),Y(p[k])):sx.moveTo(X(i),Y(p[k])); }); sx.stroke(); });
+  sx.fillStyle='#93acd1'; sx.fillText(`window ≈ ${(420*16.7*(M.speed||0.15)).toFixed(0)} ms of tissue time`, sw-190, sh-6);
+}
+// brain phantom
+const BN=128; const BL=new Uint8Array(BN*BN), BNoise=new Float32Array(BN*BN).map(()=>randn()*0.012); let mLes=false;
+const LAB=[null,'Fat',null,'CSF','Grey matter','White matter','Lesion (oedema)'];
+function buildBrain(){ for(let j=0;j<BN;j++)for(let i=0;i<BN;i++){ const x=(i-BN/2)/(BN/2), y=(j-BN/2)/(BN/2), r=Math.hypot(x/0.78,y/0.92), th=Math.atan2(y,x); let l;
+  if(r>1) l=0; else if(r>0.95) l=1; else if(r>0.89) l=2; else if(r>0.86) l=3; else if(r>0.74+0.04*Math.sin(9*th)+0.02*Math.sin(23*th)) l=4; else l=5;
+  if(l>=4){ for(const s of[-1,1]){ if(((x-s*0.1)/0.06)**2+((y+0.05)/0.22)**2<1) l=3; } if(Math.abs(x)<0.015&&(y<-0.35||y>0.55)) l=3; if(mLes&&l===5&&Math.hypot(x-0.32,y-0.25)<0.1) l=6; }
+  BL[j*BN+i]=l; } }
+function renderBrain(){ const TR=+$('mTR').value, TE=+$('mTE').value; $('mTRV').textContent=TR+' ms'; $('mTEV').textContent=TE+' ms';
+  const sig={}; Object.entries(TIS).forEach(([k,t])=>sig[k]=t.pd*(1-Math.exp(-TR/t.t1))*Math.exp(-TE/t.t2)); const mx=Math.max(...Object.values(sig));
+  gray($('mImg'),BN,BN,i=>{ const l=BL[i]; if(l===0) return 0; if(l===2) return 0.03+BNoise[i]; return sig[LAB[l]]/mx*0.95+BNoise[i]; });
+  $('mBars').innerHTML = Object.entries(sig).map(([k,v])=>`<div class="row"><span>${k}</span><div class="bar"><div style="width:${v/mx*100}%;background:${TIS[k].c}"></div></div><b>${(v/mx).toFixed(2)}</b></div>`).join(''); }
+const WPRE={t1:[500,15],t2:[4000,100],pd:[3000,15]};
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b)); [$('mTR').value,$('mTE').value]=WPRE[b.dataset.w]; renderBrain(); });
+$('mTR').oninput=$('mTE').oninput=()=>{ document.querySelectorAll('[data-w]').forEach(x=>x.classList.remove('on')); renderBrain(); };
+$('mLes').onclick=e=>{ mLes=!mLes; e.target.textContent=mLes?'✓ Lesion shown':'Show lesion (oedema)'; buildBrain(); renderBrain(); };
+buildBrain();
+
+/* =============== QUANTUM =============== */
+const GN=48; let qCtx, qRun=false, qObjName='cell'; let GT=new Float32Array(GN*GN), GI=new Float32Array(GN*GN), qPairs=0, qCoin=0, qVis=[], qFlash={b:0,c:0,cam:0}, qFr=0;
+function makeObj(name,n=GN){ const c=document.createElement('canvas'); c.width=c.height=n; const x=c.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,n,n); const s=n/48;
+  if(name==='cell'){ x.fillStyle='rgb(140,140,140)'; x.beginPath(); x.ellipse(24*s,24*s,19*s,16*s,0.3,0,7); x.fill(); x.fillStyle='#fff'; x.beginPath(); x.arc(21*s,22*s,7*s,0,7); x.fill();
+    x.fillStyle='rgb(60,60,60)'; x.beginPath(); x.arc(21*s,22*s,2.5*s,0,7); x.fill(); x.fillStyle='rgb(220,220,220)'; [[33,17,2.5],[31,31,3],[14,31,2.2],[36,25,1.8]].forEach(([a,b,r])=>{x.beginPath();x.arc(a*s,b*s,r*s,0,7);x.fill();}); }
+  else if(name==='vessel'){ x.strokeStyle='#fff'; x.lineCap='round'; const br=(x0,y0,a,l,wd)=>{ if(wd<0.8) return; const x1=x0+Math.cos(a)*l, y1=y0+Math.sin(a)*l; x.lineWidth=wd*s; x.beginPath(); x.moveTo(x0*s,y0*s); x.lineTo(x1*s,y1*s); x.stroke(); br(x1,y1,a-0.5,l*0.72,wd*0.7); br(x1,y1,a+0.45,l*0.7,wd*0.7); }; br(4,44,-0.8,16,5); }
+  else { x.fillStyle='#fff'; x.font=`bold ${30*s}px Arial`; x.textAlign='center'; x.textBaseline='middle'; x.fillText('QI',24*s,26*s); }
+  const d=x.getImageData(0,0,n,n).data, T=new Float32Array(n*n); for(let i=0;i<n*n;i++) T[i]=d[4*i]/255; return T; }
+function setObj(n){ qObjName=n; GT=makeObj(n); GI.fill(0); qPairs=qCoin=0; renderGhost(); const o=$('qObj'); blit(o,GN,GN,d=>{for(let i=0;i<GN*GN;i++){const g=GT[i]*255;d[4*i]=d[4*i+1]=d[4*i+2]=g;d[4*i+3]=255;}}); }
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('on',x===b)); setObj(b.dataset.o); });
+$('qRun').onclick=e=>{ qRun=!qRun; e.target.textContent=qRun?'⏸ Pause':'▶ Start photon pairs'; };
+$('qClr').onclick=()=>{ GI.fill(0); qPairs=qCoin=0; renderGhost(); };
+$('qRate').oninput=e=>$('qRateV').textContent=e.target.value+'/frame'; $('qBg').oninput=e=>$('qBgV').textContent=e.target.value+'%';
+$('qShowObj').onchange=e=>$('qObj').style.display=e.target.checked?'block':'none';
+function corr(a,b){ let n=a.length,ma=0,mb=0; for(let i=0;i<n;i++){ma+=a[i];mb+=b[i];} ma/=n; mb/=n; let s=0,sa=0,sb=0; for(let i=0;i<n;i++){const x=a[i]-ma,y=b[i]-mb;s+=x*y;sa+=x*x;sb+=y*y;} return sa&&sb? s/Math.sqrt(sa*sb):0; }
+function renderGhost(){ let mx=0; for(const v of GI) if(v>mx) mx=v; let mn=Infinity; for(const v of GI) if(v<mn) mn=v; const rg=Math.max(1,mx-mn);
+  blit($('qImg'),GN,GN,d=>{ for(let i=0;i<GN*GN;i++){ const v=(GI[i]-mn)/rg; d[4*i]=255*Math.min(1,v*1.2); d[4*i+1]=210*v*v; d[4*i+2]=90+140*v*(1-v); d[4*i+3]=255; } });
+  $('qPairs').textContent=qPairs.toLocaleString(); $('qCoin').textContent=qCoin.toLocaleString(); $('qFid').textContent=qPairs?Math.max(0,corr(GI,GT)*100).toFixed(0)+'%':'0%'; }
+function qStep(){ if(!qRun) return; const n=+$('qRate').value, bg=+$('qBg').value/100;
+  for(let k=0;k<n;k++){ const i=(Math.random()*GN*GN)|0; if(Math.random()<GT[i]*0.85||Math.random()<bg){ GI[i]++; qCoin++; } } qPairs+=n;
+  if(qFr%3===0) renderGhost(); if(qVis.length<14) qVis.push({s:0,pass:null,hue:200+Math.random()*120}); }
+function qDraw(){ const c=$('qSetup'),ctx=qCtx; if(!ctx) return; const w=c.clientWidth,h=270;
+  ctx.fillStyle='#020817'; ctx.fillRect(0,0,w,h); ctx.font='11px Segoe UI';
+  const L=[16,135], X=[w*0.15,135], O=[w*0.46,52], B=[w*0.74,52], C=[w*0.74,220], K=[w*0.92,135];
+  const lbl=(t,x,y,col='#93acd1')=>{ctx.fillStyle=col;ctx.fillText(t,x,y);};
+  ctx.strokeStyle='#22c55e'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(...L); ctx.lineTo(...X); ctx.stroke(); lbl('Pump laser',6,120,'#86efac');
+  ctx.strokeStyle='rgba(167,139,250,.35)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(...X); ctx.lineTo(...O); ctx.lineTo(...B); ctx.moveTo(...X); ctx.lineTo(...C); ctx.stroke();
+  ctx.fillStyle='#7c3aed'; ctx.save(); ctx.translate(...X); ctx.rotate(0.6); ctx.fillRect(-12,-12,24,24); ctx.restore(); lbl('Crystal (SPDC)',X[0]-38,X[1]+30,'#c4b5fd'); lbl('makes entangled pairs',X[0]-48,X[1]+43);
+  // object
+  ctx.fillStyle='#0f172a'; ctx.strokeStyle='#facc15'; ctx.lineWidth=1.5; ctx.fillRect(O[0]-18,O[1]-24,36,48); ctx.strokeRect(O[0]-18,O[1]-24,36,48);
+  if(!c._obj||c._objName!==qObjName){ c._obj=document.createElement('canvas'); c._obj.width=c._obj.height=GN; blit(c._obj,GN,GN,d=>{for(let i=0;i<GN*GN;i++){d[4*i]=250*GT[i];d[4*i+1]=204*GT[i];d[4*i+2]=21*GT[i];d[4*i+3]=255;}}); c._objName=qObjName; }
+  ctx.globalAlpha=0.8; ctx.drawImage(c._obj,O[0]-16,O[1]-16,32,32); ctx.globalAlpha=1; lbl('Sample',O[0]-18,O[1]+38,'#fde047');
+  // bucket
+  ctx.fillStyle=qFlash.b>0?'#22c55e':'#334155'; ctx.beginPath(); ctx.arc(...B,16,0,7); ctx.fill(); lbl('Bucket detector',B[0]-40,B[1]-24,'#e6f0ff'); lbl('(1 pixel, no image)',B[0]-46,B[1]+30);
+  // camera
+  for(let a=0;a<6;a++)for(let b=0;b<6;b++){ ctx.fillStyle=qFlash.cam>0&&a===qFlash.ca&&b===qFlash.cb?'#facc15':'#1e3a5f'; ctx.fillRect(C[0]-18+a*6,C[1]-18+b*6,5,5); }
+  lbl('Camera',C[0]-20,C[1]+30,'#e6f0ff'); lbl('(never sees the sample)',C[0]-60,C[1]+43);
+  // coincidence
+  ctx.strokeStyle='#334155'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(B[0]+16,B[1]); ctx.lineTo(K[0],B[1]); ctx.lineTo(K[0],K[1]-16); ctx.moveTo(C[0]+20,C[1]); ctx.lineTo(K[0],C[1]); ctx.lineTo(K[0],K[1]+16); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=qFlash.c>0?'#16a34a':'#1e293b'; ctx.fillRect(K[0]-30,K[1]-16,60,32); ctx.fillStyle='#e6f0ff'; ctx.font='bold 10px Segoe UI'; ctx.fillText('COINCIDENCE',K[0]-30+2,K[1]-2); ctx.font='10px Segoe UI'; ctx.fillText('counter',K[0]-18,K[1]+11);
+  Object.keys(qFlash).forEach(k=>{ if(typeof qFlash[k]==='number'&&k.length===1||k==='cam') qFlash[k]=Math.max(0,qFlash[k]-1); });
+  // photons
+  const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  qVis.forEach(p=>{ p.s+=0.018; const t=p.s; let sp; if(t<0.5) sp=lerp(X,O,t/0.5); else { if(p.pass===null) p.pass=Math.random()<0.45; sp=p.pass?lerp(O,B,(t-0.5)/0.5):null; }
+    const ip=lerp(X,C,Math.min(1,t)); const col=`hsl(${p.hue},90%,70%)`;
+    if(sp){ ctx.strokeStyle=`hsla(${p.hue},90%,70%,.35)`; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.moveTo(...sp); ctx.lineTo(...ip); ctx.stroke(); ctx.setLineDash([]); }
+    [sp,ip].forEach(q=>{ if(!q) return; ctx.fillStyle=col; ctx.shadowColor=col; ctx.shadowBlur=10; ctx.beginPath(); ctx.arc(...q,3.5,0,7); ctx.fill(); ctx.shadowBlur=0; });
+    if(!sp && t<0.6){ ctx.strokeStyle='#ef4444'; ctx.beginPath(); ctx.moveTo(O[0]-4,O[1]-4); ctx.lineTo(O[0]+4,O[1]+4); ctx.moveTo(O[0]+4,O[1]-4); ctx.lineTo(O[0]-4,O[1]+4); ctx.stroke(); }
+    if(t>=1&&!p.done){ p.done=true; if(p.pass){ qFlash.b=8; qFlash.c=8; qFlash.cam=8; qFlash.ca=(Math.random()*6)|0; qFlash.cb=(Math.random()*6)|0; } } });
+  qVis=qVis.filter(p=>p.s<1.05);
+  if(!qRun){ ctx.fillStyle='rgba(2,8,23,.6)'; ctx.fillRect(0,0,w,h); ctx.fillStyle='#facc15'; ctx.font='bold 15px Segoe UI'; ctx.fillText('Press ▶ Start photon pairs',w/2-100,h/2); }
+}
+// sub-shot-noise
+const SN=96, SC=makeObj('cell',SN); let ssnT=0;
+const sN=()=>Math.round(Math.pow(10,+$('sN').value/25)), sEta=()=>+$('sEta').value/100;
+function renderSSN(){ const N=sN(), eta=sEta(); $('sNV').textContent=N.toLocaleString(); $('sEtaV').textContent=eta.toFixed(2);
+  const lo=N*0.88, hi=N*1.03; const draw=(cv,f)=>gray(cv,SN,SN,i=>{ const T=1-0.06*SC[i]; const v=N*T+Math.sqrt(N*T*f)*randn(); return (v-lo)/(hi-lo); });
+  draw($('sC'),1); draw($('sQ'),1-eta);
+  $('sSnrC').textContent=(0.06*Math.sqrt(N)).toFixed(2); $('sSnrQ').textContent=(0.06*Math.sqrt(N/(1-eta))).toFixed(2);
+  const need=(5/0.06)**2; $('sDoseC').textContent=Math.round(need).toLocaleString(); $('sDoseQ').textContent=Math.round(need*(1-eta)).toLocaleString(); $('sRed').textContent=(1/(1-eta)).toFixed(1)+'×'; }
+$('sN').oninput=$('sEta').oninput=renderSSN;
+
+/* =============== AI =============== */
+const AW=160, AH=200; const AI={case:null,n:0,tp:0,fp:0,tn:0,fn:0,den:false,heat:true,scan:-1,truth:false};
+const aThr=()=>+$('aThr').value/100, aDose=()=>+$('aDose').value;
+$('aThr').oninput=e=>$('aThrV').textContent=aThr().toFixed(2); $('aDose').oninput=e=>$('aDoseV').textContent=aDose();
+function aiMake(){ const has=Math.random()<0.5; const nod=has?randomNodule(AW,AH):null; const ph=chestPhantom(AW,AH,{nodule:nod}); const N0=aDose();
+  const v=toAtt(expose(attMap(ph,70),N0),N0); return {has,nod,ph,v,vd:gblur(v,AW,AH,1.1)}; }
+function aiAnalyse(cs){ const d=detect(AI.den?cs.vd:cs.v,cs.ph.lung,AW,AH); cs.det=d; cs.prob=1/(1+Math.exp(-2.5*(Math.log(d.max+1e-6)-Math.log(0.0015)))); cs.pos=cs.prob>=aThr(); return cs; }
+function aiScore(cs){ if(cs.pos&&cs.has) AI.tp++; else if(cs.pos) AI.fp++; else if(cs.has) AI.fn++; else AI.tn++; aiStats(); }
+function aiStats(){ ['tp','fp','tn','fn'].forEach(k=>$('a'+k.toUpperCase()).textContent=AI[k]); const P=AI.tp+AI.fn,N=AI.tn+AI.fp,T=P+N;
+  $('aSens').textContent=P?(AI.tp/P*100).toFixed(0)+'%':'–'; $('aSpec').textContent=N?(AI.tn/N*100).toFixed(0)+'%':'–'; $('aAcc').textContent=T?((AI.tp+AI.tn)/T*100).toFixed(0)+'%':'–'; }
+function aiNew(){ AI.case=aiMake(); AI.n++; AI.scan=-1; AI.truth=false; $('aCase').textContent='Case #'+AI.n; $('aRes').innerHTML='Image acquired. Click “Run AI analysis”.'; $('aRes').style.background=''; $('aProb').style.width='0%'; $('aProbV').textContent='–'; aiRender(); }
+function aiRender(){ const cs=AI.case; if(!cs) return; const v=AI.den?cs.vd:cs.v; const cv=$('aImg');
+  const ctx=gray(cv,AW,AH,i=>Math.pow(v[i]/5,0.85)); const sx=cv.width/AW, sy=cv.height/AH;
+  if(cs.det&&AI.heat&&AI.scan!==-1){ const lim=AI.scan>=0?AI.scan:AH; const r=cs.det.resp;
+    const off=document.createElement('canvas'); off.width=AW; off.height=AH; const o=off.getContext('2d'); const id=o.createImageData(AW,AH);
+    for(let y=0;y<Math.min(lim,AH);y++)for(let x=0;x<AW;x++){ const i=y*AW+x; const hv=Math.pow(Math.min(1,r[i]/0.006),0.55); if(hv<0.04) continue; const c=jet(hv); id.data[4*i]=c[0]; id.data[4*i+1]=c[1]; id.data[4*i+2]=c[2]; id.data[4*i+3]=170*hv; }
+    o.putImageData(id,0,0); ctx.imageSmoothingEnabled=true; ctx.drawImage(off,0,0,cv.width,cv.height); }
+  if(AI.scan>=0){ ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2; ctx.strokeRect(0,AI.scan*sy-10,cv.width,20); ctx.fillStyle='rgba(56,189,248,.12)'; ctx.fillRect(0,AI.scan*sy-10,cv.width,20); }
+  if(AI.scan===-2&&cs.pos){ ctx.strokeStyle='#ef4444'; ctx.lineWidth=3; const b=11; ctx.strokeRect((cs.det.x-b)*sx,(cs.det.y-b)*sy,2*b*sx,2*b*sy); ctx.fillStyle='#ef4444'; ctx.font='bold 14px Segoe UI'; ctx.fillText(`AI: ${(cs.prob*100).toFixed(0)}%`,(cs.det.x-b)*sx,(cs.det.y-b)*sy-6); }
+  if(AI.truth){ ctx.font='bold 14px Segoe UI'; if(cs.has){ ctx.strokeStyle='#22c55e'; ctx.lineWidth=2.5; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.arc(cs.nod.x*sx,cs.nod.y*sy,(cs.nod.r+5)*sx,0,7); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#22c55e'; ctx.fillText('True nodule',cs.nod.x*sx-40,(cs.nod.y+cs.nod.r+9)*sy+14); }
+    else { ctx.fillStyle='#22c55e'; ctx.fillText('Ground truth: no nodule',10,22); } }
+  ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='12px Segoe UI'; ctx.fillText(AI.den?'AI-denoised':'Original',cv.width-90,cv.height-10); }
+function aiShowResult(){ const cs=AI.case; $('aProb').style.width=(cs.prob*100)+'%'; $('aProbV').textContent=cs.prob.toFixed(2);
+  if(cs.pos){ $('aRes').innerHTML=`⚠ Nodule suspected (p = ${cs.prob.toFixed(2)}). Flag for priority radiologist review.`; $('aRes').style.background='#7f1d1d'; }
+  else { $('aRes').innerHTML=`✓ No nodule detected (p = ${cs.prob.toFixed(2)}). Routine reporting queue.`; $('aRes').style.background='#14532d'; } }
+$('aNew').onclick=aiNew;
+$('aRun').onclick=()=>{ if(!AI.case||AI.scan>=0) return; aiAnalyse(AI.case); AI.scan=0; };
+$('aTruth').onclick=()=>{ AI.truth=!AI.truth; aiRender(); };
+$('aDen').onclick=e=>{ AI.den=!AI.den; e.target.classList.toggle('on',AI.den); e.target.textContent=AI.den?'✓ AI denoised':'✨ AI denoise (low-dose image)'; if(AI.case&&AI.case.det){ aiAnalyse(AI.case); if(AI.scan===-2) aiShowResult(); } aiRender(); };
+$('aHeat').onclick=()=>{ AI.heat=!AI.heat; aiRender(); };
+$('aBatch').onclick=()=>{ let k=0; const run=()=>{ for(let j=0;j<5&&k<50;j++,k++){ const cs=aiAnalyse(aiMake()); aiScore(cs); AI.case=cs; AI.n++; } $('aRes').textContent=`Screening… ${k}/50`; $('aRes').style.background='';
+  if(k<50) setTimeout(run,0); else { AI.scan=-2; AI.truth=true; $('aCase').textContent='Case #'+AI.n; aiShowResult(); aiRender(); } }; run(); };
+function aiStep(){ if(AI.scan<0) return; AI.scan+=4; if(AI.scan>=AH){ AI.scan=-2; aiScore(AI.case); aiShowResult(); } aiRender(); }
+
+/* =============== EVOLUTION =============== */
+const EV=[[1895,'Röntgen discovers X-rays','#38bdf8'],[1946,'NMR discovered (Bloch & Purcell)','#a78bfa'],[1971,'First CT scan of a patient','#38bdf8'],[1973,'Lauterbur: MRI imaging concept','#a78bfa'],
+ [1977,'First human MRI body scan','#a78bfa'],[1995,'Quantum ghost imaging demonstrated','#facc15'],[2012,'Deep-learning breakthrough (AlexNet)','#22c55e'],[2018,'FDA clears first autonomous AI diagnostic (IDx-DR)','#22c55e'],[2018,'Wearable OPM-MEG with quantum sensors','#facc15'],['2020s','Quantum imaging moves toward the clinic','#facc15']];
+(function(){ const tl=$('tl'); tl.style.height='210px'; tl.querySelector('.tl-line').style.top='103px';
+  EV.forEach((e,i)=>{ const d=document.createElement('div'); d.className='ev'; d.style.left=(4+i*92/(EV.length-1))+'%'; const up=i%2===0;
+   const dot=`<div class="dot" style="background:${e[2]}"></div>`, yr=`<div class="y">${e[0]}</div>`, tx=`<div class="t">${e[1]}</div>`;
+   d.innerHTML = up ? tx+yr+dot : dot+yr+tx; if(up) d.style.bottom=(210-113)+'px'; else d.style.top='95px'; tl.appendChild(d); }); })();
+function evoAnim(){ const evs=[...document.querySelectorAll('.ev')], st=[...document.querySelectorAll('.flow .st')]; evs.forEach(e=>e.classList.remove('show')); st.forEach(s=>s.classList.remove('lit'));
+  evs.forEach((e,i)=>setTimeout(()=>e.classList.add('show'),300+i*450)); st.forEach((s,i)=>setTimeout(()=>s.classList.add('lit'),300+evs.length*450+i*600)); }
+$('eAnim').onclick=evoAnim; document.querySelectorAll('[data-go]').forEach(th=>th.onclick=()=>go(th.dataset.go));
+setTimeout(evoAnim,100);
+
+/* =============== Main loop =============== */
+let last=performance.now();
+function loop(t){ const dt=Math.min(50,t-last); last=t; qFr++;
+  if(active==='xray'){ xStep(); xBeam(); } else if(active==='mri'){ mStep(dt); mDraw(); }
+  else if(active==='quantum'){ qStep(); qDraw(); ssnT+=dt; if(ssnT>260){ ssnT=0; renderSSN(); } } else if(active==='ai'){ aiStep(); }
+  requestAnimationFrame(loop); }
+window.addEventListener('resize',()=>onShow[active]());
+
+/* =============== YOUR IMAGES (upload-only viewers, saved in this browser) =============== */
+const IDB={db:null, open(){ return new Promise(res=>{ try{ const r=indexedDB.open('imaging_lab_images',1); r.onupgradeneeded=()=>r.result.createObjectStore('imgs',{keyPath:'id'}); r.onsuccess=()=>{IDB.db=r.result;res(true);}; r.onerror=()=>res(false);}catch(e){res(false);} }); },
+  tx(m){ return IDB.db.transaction('imgs',m).objectStore('imgs'); },
+  put(o){ if(IDB.db) try{ IDB.tx('readwrite').put(o);}catch(e){} }, del(id){ if(IDB.db) try{ IDB.tx('readwrite').delete(id);}catch(e){} },
+  all(){ return new Promise(res=>{ if(!IDB.db) return res([]); const q=IDB.tx('readonly').getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]); }); } };
+function imgViewer(id,heading,hint){ const host=document.getElementById(id); const items={}; let cur=null, inv=false, mag=true;
+  host.innerHTML=`<h3>📷 ${heading} <span class="tag">your images · saved in this browser</span></h3>
+   <div class="btns rv-tabs"></div>
+   <div class="rv-wrap"><div class="rv-stage"><img class="rv-img" alt=""><div class="rv-lens"></div><div class="rv-err">⚠ This preview window blocked the image.<br>Open the HTML file directly in <b>Chrome or Edge</b> (double-click it), or host it on GitHub Pages.</div>
+     <div class="rv-load"><div style="font-size:42px">📁</div><b>Click here or drag &amp; drop images</b><span>${hint}</span><span style="font-size:11px">JPG · PNG · GIF · WebP · several at once</span></div></div>
+   <div class="rv-side"><div class="rv-title">No image selected</div>
+    <div class="rv-cap" contenteditable="true" data-ph="Click to type a caption or teaching note for this image…"></div>
+    <div class="ctrl" style="grid-template-columns:auto 1fr"><span>Brightness</span><input type="range" class="rv-br" min="40" max="180" value="100"><span>Contrast</span><input type="range" class="rv-ct" min="40" max="250" value="100"></div>
+    <div class="btns"><button class="b rv-inv">Invert (negative)</button><button class="b rv-mag on">🔍 Magnifier: ON</button><button class="b rv-rst">Reset view</button></div>
+    <div class="rv-upbox"><label class="b go rv-up">📁 Upload images<input type="file" accept="image/*" multiple hidden></label>
+     <button class="b warn rv-del">🗑 Remove this image</button>
+     <div class="rv-uphint">Images stay on this computer only and are never sent anywhere. They are remembered in this browser, so they are still here after you refresh. Use anonymised images.</div></div></div></div>`;
+  const $q=c=>host.querySelector(c), err=$q('.rv-err'), img=$q('.rv-img'), lens=$q('.rv-lens'), stage=$q('.rv-stage'), load=$q('.rv-load'), cap=$q('.rv-cap'), input=$q('.rv-up input');
+  const filt=()=>`brightness(${$q('.rv-br').value}%) contrast(${$q('.rv-ct').value}%)${inv?' invert(1)':''}`, apply=()=>{ img.style.filter=filt(); lens.style.filter=filt(); };
+  function tabs(){ $q('.rv-tabs').innerHTML=Object.values(items).sort((a,b)=>a.t-b.t).map(o=>`<button class="b ${o.id===cur?'on':''}" data-k="${o.id}">🖼 ${o.name.length>24?o.name.slice(0,21)+'…':o.name}</button>`).join(''); }
+  function show(k){ cur=k; const o=items[k]; if(!o){ img.removeAttribute('src'); img.style.display='none'; load.style.display='flex'; $q('.rv-title').textContent='No image selected'; cap.textContent=''; $q('.rv-del').disabled=true; tabs(); return; }
+    img.style.display='block'; load.style.display='none'; err.style.display='none'; img.src=o.url; lens.style.backgroundImage=`url("${o.url}")`; $q('.rv-title').textContent=o.name; cap.textContent=o.cap||''; $q('.rv-del').disabled=false; tabs(); }
+  const readURL=f=>new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>res(null); r.readAsDataURL(f); });
+  const save=o=>IDB.put({id:o.id,viewer:id,name:o.name,url:o.url,cap:o.cap||'',t:o.t});
+  async function addFiles(files){ const fs=[...files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|gif|webp|bmp|avif)$/i.test(f.name)); if(!fs.length){ alert('Please choose an image file (JPG, PNG, GIF, WebP).'); return; }
+    let last=null; for(let i=0;i<fs.length;i++){ const f=fs[i]; const url=await readURL(f); if(!url) continue; const o={id:id+'_'+Date.now()+'_'+i, viewer:id, name:f.name, url, cap:'', t:Date.now()+i}; items[o.id]=o; save(o); last=o.id; } if(last) show(last); }
+  input.onchange=e=>{ addFiles(e.target.files); e.target.value=''; };
+  stage.onclick=()=>{ if(!cur) input.click(); };
+  stage.ondragover=e=>{ e.preventDefault(); stage.classList.add('drag'); }; stage.ondragleave=()=>stage.classList.remove('drag');
+  stage.ondrop=e=>{ e.preventDefault(); stage.classList.remove('drag'); addFiles(e.dataTransfer.files); };
+  $q('.rv-tabs').onclick=e=>{ const b=e.target.closest('[data-k]'); if(b) show(b.dataset.k); };
+  $q('.rv-del').onclick=()=>{ if(!cur) return; IDB.del(cur); delete items[cur]; const ks=Object.keys(items); show(ks.length?ks[ks.length-1]:null); };
+  cap.onblur=()=>{ const o=items[cur]; if(!o) return; o.cap=cap.textContent.trim(); save(o); };
+  $q('.rv-br').oninput=apply; $q('.rv-ct').oninput=apply;
+  $q('.rv-inv').onclick=e=>{ inv=!inv; e.target.classList.toggle('on',inv); apply(); };
+  $q('.rv-mag').onclick=e=>{ mag=!mag; e.target.classList.toggle('on',mag); e.target.textContent='🔍 Magnifier: '+(mag?'ON':'OFF'); };
+  $q('.rv-rst').onclick=()=>{ $q('.rv-br').value=100; $q('.rv-ct').value=100; inv=false; $q('.rv-inv').classList.remove('on'); apply(); };
+  stage.onmousemove=e=>{ if(!mag||!cur){ lens.style.display='none'; return; } const ir=img.getBoundingClientRect(), sr=stage.getBoundingClientRect(); const x=e.clientX-ir.left, y=e.clientY-ir.top;
+    if(x<0||y<0||x>ir.width||y>ir.height){ lens.style.display='none'; return; } const Z=2.6,L=150; lens.style.display='block'; lens.style.left=(e.clientX-sr.left-L/2)+'px'; lens.style.top=(e.clientY-sr.top-L/2)+'px';
+    lens.style.backgroundSize=`${ir.width*Z}px ${ir.height*Z}px`; lens.style.backgroundPosition=`${-(x*Z-L/2)}px ${-(y*Z-L/2)}px`; };
+  stage.onmouseleave=()=>lens.style.display='none';
+  img.onerror=()=>{ if(cur){ err.style.display='flex'; } };
+  img.onload=()=>{ err.style.display='none'; };
+  show(null);
+  return { restore(list){ list.filter(o=>o.viewer===id && o.url).forEach(o=>items[o.id]=o); const ks=Object.values(items).sort((a,b)=>a.t-b.t); if(ks.length) show(ks[ks.length-1].id); } };
+}
+const VIEWERS=[imgViewer('rvX','Your X-ray images','e.g. chest X-rays, fractures, the 1895 Röntgen hand'),
+  imgViewer('rvM','Your MRI images','e.g. T1, T2 and FLAIR brain slices, MRI scanner photos'),
+  imgViewer('rvQ','Your quantum imaging images','e.g. SPDC diagrams, ghost-imaging results, OPM-MEG photos'),
+  imgViewer('rvA','Your AI imaging images','e.g. CT nodules, AI heat-map screenshots'),
+  imgViewer('rvE','Your images: then & now','e.g. historical vs modern scans for the evolution story')];
+IDB.open().then(()=>IDB.all()).then(list=>VIEWERS.forEach(v=>v.restore(list)));
+
+setObj('cell'); xBeamCtx=fit($('xBeam')); xUpdateLabels(); xExpose(); requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
